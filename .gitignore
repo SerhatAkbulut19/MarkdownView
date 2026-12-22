@@ -1,0 +1,7 @@
+# Derleme çıktısı
+src-tauri/target/
+src-tauri/gen/
+release/
+
+# Kişisel ayarlar
+Settings/

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MD Viewer</title>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="vendor/tabler/tabler-icons.min.css" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="markdown.css" />
+</head>
+<body>
+  <!-- Başlık çubuğu -->
+  <header class="titlebar" data-tauri-drag-region>
+    <img class="app-logo" src="app-icon.svg" alt="" draggable="false" />
+    <span class="title-text" id="titleText" data-tauri-drag-region>MD Viewer</span>
+    <div class="window-controls">
+      <button id="minimizeButton" title="Küçült"><i class="ti ti-minus"></i></button>
+      <button id="maximizeButton" title="Büyüt"><i class="ti ti-square"></i></button>
+      <button id="closeButton" class="close" title="Kapat"><i class="ti ti-x"></i></button>
+    </div>
+  </header>
+
+  <!-- Belge -->
+  <main id="viewer" tabindex="-1">
+    <article class="markdown" id="content"></article>
+    <section class="welcome" id="welcome">
+      <i class="ti ti-markdown"></i>
+      <p>Bir Markdown dosyasını buraya sürükleyin</p>
+      <button id="welcomeOpenButton">Dosya Aç…</button>
+    </section>
+  </main>
+
+  <!-- Sağ tık menüsü -->
+  <div class="menu hidden" id="contextMenu">
+    <button data-command="copy"><i class="ti ti-copy"></i><span>Kopyala</span><kbd>Ctrl+C</kbd></button>
+    <button data-command="open"><i class="ti ti-folder-open"></i><span>Dosya Aç…</span><kbd>Ctrl+O</kbd></button>
+    <button data-command="reload"><i class="ti ti-refresh"></i><span>Yenile</span><kbd>F5</kbd></button>
+    <hr />
+    <button data-command="dark"><i class="ti ti-moon"></i><span>Koyu Tema</span></button>
+    <button data-command="light"><i class="ti ti-sun"></i><span>Açık Tema</span></button>
+  </div>
+
+  <div class="message hidden" id="message" role="alert"></div>
+  <script src="app.js"></script>
+</body>
+</html>
