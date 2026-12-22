@@ -12,21 +12,26 @@ pub enum Theme {
     Light,
 }
 
-impl Theme {
-    /// CSS'teki `data-theme` değerini verir.
-    pub fn css_name(self) -> &'static str {
-        match self {
-            Theme::Dark => "dark",
-            Theme::Light => "light",
-        }
-    }
+/// Belgenin ekrandaki sayfa düzeni.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub enum Layout {
+    #[serde(rename = "narrow")]
+    Narrow,
+    #[serde(rename = "4:3")]
+    Standard,
+    #[default]
+    #[serde(rename = "16:9")]
+    Wide,
+    #[serde(rename = "full")]
+    Full,
 }
 
 /// Kullanıcı ayarları.
-#[derive(Debug, Default, Serialize, Deserialize)]
+#[derive(Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
     pub theme: Theme,
+    pub layout: Layout,
 }
 
 /// Ayar dosyasının tam yolunu verir.
@@ -55,4 +60,22 @@ pub fn save(settings: &Settings) -> Result<(), String> {
     }
     let text = serde_json::to_string_pretty(settings).map_err(|error| error.to_string())?;
     std::fs::write(path, text).map_err(|error| format!("Ayarlar kaydedilemedi: {error}"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn old_settings_file_gets_default_layout() {
+        let settings: Settings = serde_json::from_str("{\"theme\":\"light\"}").unwrap();
+        assert_eq!(settings, Settings { theme: Theme::Light, layout: Layout::Wide });
+    }
+
+    #[test]
+    fn layout_is_written_as_ratio() {
+        let settings = Settings { theme: Theme::Dark, layout: Layout::Standard };
+        let text = serde_json::to_string(&settings).unwrap();
+        assert_eq!(text, "{\"theme\":\"dark\",\"layout\":\"4:3\"}");
+    }
 }

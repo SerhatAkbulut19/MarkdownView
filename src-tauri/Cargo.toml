@@ -1,6 +1,6 @@
 [package]
 name = "markdown-view"
-version = "1.0.0"
+version = "1.1.1"
 description = "MD Viewer - Markdown görüntüleyici"
 authors = ["Serhat Akbulut"]
 edition = "2021"

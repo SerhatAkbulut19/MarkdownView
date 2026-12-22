@@ -14,6 +14,10 @@
   <header class="titlebar" data-tauri-drag-region>
     <img class="app-logo" src="app-icon.svg" alt="" draggable="false" />
     <span class="title-text" id="titleText" data-tauri-drag-region>MD Viewer</span>
+    <div class="title-actions">
+      <button id="themeButton" title="Tema değiştir"><i class="ti ti-sun"></i></button>
+      <button id="settingsButton" title="Ayarlar"><i class="ti ti-settings"></i></button>
+    </div>
     <div class="window-controls">
       <button id="minimizeButton" title="Küçült"><i class="ti ti-minus"></i></button>
       <button id="maximizeButton" title="Büyüt"><i class="ti ti-square"></i></button>
@@ -36,10 +40,25 @@
     <button data-command="copy"><i class="ti ti-copy"></i><span>Kopyala</span><kbd>Ctrl+C</kbd></button>
     <button data-command="open"><i class="ti ti-folder-open"></i><span>Dosya Aç…</span><kbd>Ctrl+O</kbd></button>
     <button data-command="reload"><i class="ti ti-refresh"></i><span>Yenile</span><kbd>F5</kbd></button>
-    <hr />
-    <button data-command="dark"><i class="ti ti-moon"></i><span>Koyu Tema</span></button>
-    <button data-command="light"><i class="ti ti-sun"></i><span>Açık Tema</span></button>
   </div>
+
+  <!-- Ayarlar -->
+  <section class="settings-panel hidden" id="settingsPanel" aria-label="Ayarlar">
+    <h2>Tema</h2>
+    <div class="choices" data-setting="theme">
+      <button data-value="dark"><i class="ti ti-moon"></i>Koyu</button>
+      <button data-value="light"><i class="ti ti-sun"></i>Açık</button>
+    </div>
+    <h2>Sayfa düzeni</h2>
+    <div class="choices" data-setting="layout">
+      <button data-value="narrow" title="Ortada dar sütun">Dar</button>
+      <button data-value="4:3" title="4:3 oranında sayfa">4:3</button>
+      <button data-value="16:9" title="16:9 oranında sayfa">16:9</button>
+      <button data-value="full" title="Pencerenin tamamı">Tam</button>
+    </div>
+    <h2>Dosya türü</h2>
+    <button class="wide-button" id="defaultAppsButton"><i class="ti ti-external-link"></i>Varsayılan görüntüleyici yap…</button>
+  </section>
 
   <div class="message hidden" id="message" role="alert"></div>
   <script src="app.js"></script>

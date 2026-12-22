@@ -11,9 +11,14 @@ const titleText = document.getElementById('titleText');
 const contextMenu = document.getElementById('contextMenu');
 const message = document.getElementById('message');
 const maximizeButton = document.getElementById('maximizeButton');
+const themeButton = document.getElementById('themeButton');
+const settingsButton = document.getElementById('settingsButton');
+const settingsPanel = document.getElementById('settingsPanel');
 
 const MESSAGE_DURATION = 5000;
 
+// Kullanıcı ayarları: { theme, layout }
+const settings = window.INITIAL_SETTINGS;
 // Açık belge: { path, title, html, modified }
 let currentDocument = null;
 // Geri dönülecek belgeler: { path, scrollTop }
@@ -146,11 +151,56 @@ function handleLinkClick(event) {
   followLink(anchor.getAttribute('href')).catch(showError);
 }
 
-/* ---------------- Tema ---------------- */
+/* ---------------- Ayarlar ---------------- */
 
-async function setTheme(theme) {
-  document.documentElement.dataset.theme = theme;
-  await invoke('save_theme', { theme: theme });
+// Ayarları ekrana uygular: tema, sayfa düzeni ve düğmelerin seçili hâli.
+function applySettings() {
+  document.documentElement.dataset.theme = settings.theme;
+  document.documentElement.dataset.layout = settings.layout;
+
+  const isDark = settings.theme === 'dark';
+  themeButton.title = isDark ? 'Açık temaya geç' : 'Koyu temaya geç';
+  themeButton.firstElementChild.className = isDark ? 'ti ti-sun' : 'ti ti-moon';
+
+  for (const button of settingsPanel.querySelectorAll('.choices button')) {
+    const settingName = button.parentElement.dataset.setting;
+    const isSelected = settings[settingName] === button.dataset.value;
+    button.classList.toggle('selected', isSelected);
+  }
+}
+
+async function changeSetting(name, value) {
+  settings[name] = value;
+  applySettings();
+  await invoke('save_settings', { settings: settings });
+}
+
+function toggleTheme() {
+  const newTheme = settings.theme === 'dark' ? 'light' : 'dark';
+  changeSetting('theme', newTheme).catch(showError);
+}
+
+function toggleSettingsPanel() {
+  const isHidden = settingsPanel.classList.toggle('hidden');
+  settingsButton.classList.toggle('active', !isHidden);
+}
+
+function hideSettingsPanel() {
+  settingsPanel.classList.add('hidden');
+  settingsButton.classList.remove('active');
+}
+
+function handleSettingsClick(event) {
+  const button = event.target.closest('.choices button');
+  if (!button) {
+    return;
+  }
+  const settingName = button.parentElement.dataset.setting;
+  changeSetting(settingName, button.dataset.value).catch(showError);
+}
+
+function openDefaultApps() {
+  invoke('open_default_apps').catch(showError);
 }
 
 /* ---------------- Sağ tık menüsü ---------------- */
@@ -161,11 +211,8 @@ function menuButton(command) {
 
 function showContextMenu(event) {
   event.preventDefault();
-  const theme = document.documentElement.dataset.theme;
   menuButton('copy').disabled = window.getSelection().isCollapsed;
   menuButton('reload').disabled = currentDocument === null;
-  menuButton('dark').classList.toggle('selected', theme === 'dark');
-  menuButton('light').classList.toggle('selected', theme === 'light');
 
   contextMenu.classList.remove('hidden');
   const maxLeft = window.innerWidth - contextMenu.offsetWidth - 4;
@@ -189,10 +236,6 @@ async function runCommand(command) {
     case 'reload':
       await reloadDocument();
       break;
-    case 'dark':
-    case 'light':
-      await setTheme(command);
-      break;
   }
 }
 
@@ -214,6 +257,9 @@ function handleMouseDown(event) {
   if (!contextMenu.contains(event.target)) {
     hideContextMenu();
   }
+  if (!settingsPanel.contains(event.target) && !settingsButton.contains(event.target)) {
+    hideSettingsPanel();
+  }
 }
 
 /* ---------------- Klavye ---------------- */
@@ -223,6 +269,7 @@ function handleKeyDown(event) {
   const isReload = key === 'f5' || (event.ctrlKey && key === 'r');
   if (key === 'escape') {
     hideContextMenu();
+    hideSettingsPanel();
   } else if (event.ctrlKey && key === 'o') {
     event.preventDefault();
     pickAndOpen().catch(showError);
@@ -274,6 +321,10 @@ function bindEvents() {
   document.getElementById('closeButton').addEventListener('click', closeWindow);
   document.getElementById('welcomeOpenButton').addEventListener('click', handleOpenClick);
   maximizeButton.addEventListener('click', toggleMaximizeWindow);
+  themeButton.addEventListener('click', toggleTheme);
+  settingsButton.addEventListener('click', toggleSettingsPanel);
+  settingsPanel.addEventListener('click', handleSettingsClick);
+  document.getElementById('defaultAppsButton').addEventListener('click', openDefaultApps);
   content.addEventListener('click', handleLinkClick);
   content.addEventListener('auxclick', handleLinkClick);
   contextMenu.addEventListener('mousedown', keepSelection);
@@ -288,6 +339,7 @@ function bindEvents() {
 }
 
 async function start() {
+  applySettings();
   bindEvents();
   try {
     const startupFile = await invoke('startup_file');

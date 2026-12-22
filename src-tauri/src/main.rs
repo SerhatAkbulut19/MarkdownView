@@ -16,6 +16,9 @@ use tauri_plugin_opener::OpenerExt;
 
 const APP_NAME: &str = "MD Viewer";
 
+/// Windows Ayarlar'da bu uygulamanın varsayılan dosya türleri sayfası.
+const DEFAULT_APPS_URL: &str = "ms-settings:defaultapps?registeredAppMachine=MD%20Viewer";
+
 /// Arayüze gönderilen, gösterime hazır belge.
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -107,20 +110,27 @@ async fn open_external(app: AppHandle, url: String) -> Result<(), String> {
     app.opener().open_url(url, None::<&str>).map_err(|error| error.to_string())
 }
 
-/// Seçilen temayı kaydeder.
+/// Ayarlar ekranındaki seçimleri kaydeder.
 #[tauri::command]
-async fn save_theme(theme: Theme) -> Result<(), String> {
-    settings::save(&Settings { theme })
+async fn save_settings(settings: Settings) -> Result<(), String> {
+    settings::save(&settings)
 }
 
-/// Pencereyi kayıtlı temayla oluşturur. Gizli açılır; arayüz hazır olunca `show_window` gösterir.
+/// Windows'un Varsayılan uygulamalar sayfasını açar.
+#[tauri::command]
+async fn open_default_apps(app: AppHandle) -> Result<(), String> {
+    app.opener().open_url(DEFAULT_APPS_URL, None::<&str>).map_err(|error| error.to_string())
+}
+
+/// Pencereyi kayıtlı ayarlarla oluşturur. Gizli açılır; arayüz hazır olunca `show_window` gösterir.
 fn create_window(app: &tauri::App) -> tauri::Result<()> {
-    let theme = settings::load().theme;
-    let background = match theme {
+    let settings = settings::load();
+    let background = match settings.theme {
         Theme::Dark => Color(31, 31, 31, 255),
         Theme::Light => Color(255, 255, 255, 255),
     };
-    let theme_script = format!("window.INITIAL_THEME = '{}';", theme.css_name());
+    let settings_json = serde_json::to_string(&settings)?;
+    let settings_script = format!("window.INITIAL_SETTINGS = {settings_json};");
 
     WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
         .title(APP_NAME)
@@ -132,7 +142,7 @@ fn create_window(app: &tauri::App) -> tauri::Result<()> {
         .visible(false)
         .background_color(background)
         .zoom_hotkeys_enabled(true)
-        .initialization_script(theme_script)
+        .initialization_script(settings_script)
         .build()?;
     Ok(())
 }
@@ -155,7 +165,8 @@ fn main() {
             pick_file,
             resolve_link,
             open_external,
-            save_theme,
+            save_settings,
+            open_default_apps,
             show_window
         ])
         .setup(|app| {

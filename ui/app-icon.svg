@@ -1,9 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 24 24">
-  <rect width="24" height="24" rx="5" fill="#0078d4"/>
-  <!-- Tabler Icons: markdown -->
-  <g transform="translate(2.4 2.4) scale(.8)" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M3 5m0 2a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z"/>
-    <path d="M7 15v-6l2 2l2 -2v6"/>
-    <path d="M14 13l2 2l2 -2m-2 2v-6"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- document-icon.svg ile aynı dil: kâğıt, kıvrık köşe ve grafit M↓; küçük boyutta okunması için iri çizildi -->
+  <defs>
+    <linearGradient id="page" x1="0" y1="0" x2=".42" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#FCFDFF"/><stop offset="1" stop-color="#DFE5ED"/></linearGradient>
+    <linearGradient id="graphite" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6A6C6F"/><stop offset=".46" stop-color="#3A3B3D"/><stop offset="1" stop-color="#050505"/></linearGradient>
+    <linearGradient id="fold" x1="0" y1="0" x2=".42" y2="1"><stop offset="0" stop-color="#607287"/><stop offset="1" stop-color="#19263B"/></linearGradient>
+  </defs>
+  <path d="M26 5H90L123 38V102Q123 123 102 123H26Q5 123 5 102V26Q5 5 26 5Z" fill="url(#page)" stroke="#90A0B5" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M89 5L123 39H99Q89 39 89 29Z" fill="url(#fold)"/>
+  <path transform="translate(14.5 50) scale(1.5)" d="M0 32V0H8L17 14L26 0H34V32H26V13L17 26L8 13V32ZM48 0H57V17H66L52.5 32L39 17H48Z" fill="url(#graphite)" fill-rule="evenodd"/>
 </svg>
